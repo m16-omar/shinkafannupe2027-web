@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  --color-paddy-50: #f3f8f1;
+  --color-paddy-100: #e2efdc;
+  --color-paddy-200: #c3dfb8;
+  --color-paddy-500: #4f8a3c;
+  --color-paddy-600: #3c6f2d;
+  --color-paddy-700: #2f5824;
+  --color-paddy-800: #23431c;
+  --color-paddy-900: #182f14;
+
+  --color-harvest-100: #fbf1d9;
+  --color-harvest-300: #f0cf7e;
+  --color-harvest-400: #e8b84a;
+  --color-harvest-500: #d99a1e;
+
+  --color-husk: #faf6ee;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-husk text-paddy-900 font-sans antialiased;
+}
