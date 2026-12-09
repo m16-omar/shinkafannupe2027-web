@@ -5,8 +5,7 @@ import { NIGER_STATE_LGAS } from './kit'
 import { fetchElectionFeed, fetchElectionManagers, telLink, type ElectionManagerEntry, type ElectionReport } from '../../services/api'
 import { useApiData } from '../../lib/useApiData'
 import { useWards } from '../../lib/useWards'
-import { EmptyState, ErrorState, LoadingGrid } from '../../components/states'
-import { FilterPanel, SampleTag, SelectFilter } from './kit'
+import { EmptyState, ErrorState, FilterPanel, LoadingGrid, SampleTag, SelectFilter } from './kit'
 
 const ZONES = [...new Map(NIGER_STATE_LGAS.map((l) => [l.zone, `${l.zoneName} (${l.zone})`])).entries()]
 const LEVELS: [string, string][] = [['pu', 'Polling unit'], ['ward', 'Ward'], ['lga', 'Local government'], ['zone', 'Zone'], ['state', 'State']]
@@ -90,7 +89,7 @@ export function ElectionResultsPage() {
         <LocationSelects f={f} />
         <SearchBox value={f.filters.polling_unit} onChange={(v) => f.update('polling_unit', v)} placeholder="Polling unit or INEC code" className="sm:col-span-2 lg:col-span-1" />
       </FilterPanel>
-      {loading ? <LoadingGrid count={4} className="lg:grid-cols-2" />
+      {loading ? <LoadingGrid count={4} className="lg:grid-cols-2" tall={false} />
         : error ? <ErrorState error={error} onRetry={retry} title="Could not load reports" />
           : !data?.length ? (
             <EmptyState title={f.active ? 'No matching reports' : 'No published reports yet'}>
@@ -158,7 +157,7 @@ export function ElectionManagersPage() {
         <SelectFilter label="Level" value={f.filters.level} onChange={(v) => f.update('level', v)} all="All levels" options={LEVELS} />
         <LocationSelects f={f} />
       </FilterPanel>
-      {loading ? <LoadingGrid count={6} />
+      {loading ? <LoadingGrid count={6} tall={false} />
         : error ? <ErrorState error={error} onRetry={retry} title="Could not load election managers" />
           : !data?.length ? (
             <EmptyState title={f.active ? 'No one matches' : 'Managers are being appointed'}>

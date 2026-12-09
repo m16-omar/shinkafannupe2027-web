@@ -8,7 +8,7 @@ import {
 } from '../../services/api'
 import { useAuth } from '../../lib/auth'
 import { useApiData } from '../../lib/useApiData'
-import { EmptyState, ErrorState } from '../../components/states'
+import { EmptyState, ErrorState } from './kit'
 
 export const DESKS: Record<string, { level: ElectionLevel; number: string; title: string; place: string }> = {
   'polling-unit': { level: 'pu', number: '01', title: 'Polling unit desk', place: 'polling unit' },
