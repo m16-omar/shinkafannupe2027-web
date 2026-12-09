@@ -25,7 +25,7 @@ export function Footer() {
               {isSignedIn ? (
                 <Link to="/dashboard" className="btn btn-white">My dashboard</Link>
               ) : (
-                <Link to="/join" className="btn btn-red">Get your supporter card</Link>
+                <Link to="/join" className="btn btn-red">Register as a member</Link>
               )}
               <Link to="/get-involved" className="btn btn-glass">Volunteer</Link>
             </div>
@@ -64,9 +64,9 @@ export function Footer() {
             {NAV_LINKS.map((l) => (
               <li key={l.path}><Link to={l.path} className="text-white/80 hover:text-white">{l.name}</Link></li>
             ))}
-            <li><Link to="/join" className="text-white/80 hover:text-white">Supporter card</Link></li>
+            <li><Link to="/join" className="text-white/80 hover:text-white">Membership card</Link></li>
             <li><Link to="/verify" className="text-white/80 hover:text-white">Verify a card</Link></li>
-            <li><Link to="/login" className="text-white/80 hover:text-white">Supporter login</Link></li>
+            <li><Link to="/login" className="text-white/80 hover:text-white">Member login</Link></li>
           </ul>
         </div>
 

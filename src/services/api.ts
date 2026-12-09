@@ -23,6 +23,11 @@ function flattenErrors(errors: unknown): Record<string, string> {
   const out: Record<string, string> = {}
   if (errors && typeof errors === 'object') {
     for (const [field, value] of Object.entries(errors as Record<string, unknown>)) {
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        // nested errors, e.g. {answers: {business: 'Required'}} → 'answers.business'
+        for (const [k, v] of Object.entries(flattenErrors(value))) out[`${field}.${k}`] = v
+        continue
+      }
       const first = Array.isArray(value) ? value[0] : value
       if (first) out[field] = String(first)
     }
@@ -152,6 +157,32 @@ export interface RegisterPayload {
   polling_unit?: string
   password: string
   photo?: File | Blob | null
+  referral_code?: string
+}
+
+export type IdentityStatus = 'none' | 'pending' | 'verified' | 'rejected'
+
+export interface IdentitySummary {
+  status: IdentityStatus
+  label: string
+  nin_masked: string
+  note: string
+  submitted_at: string | null
+  reviewed_at: string | null
+}
+
+export type InterventionStatus = 'submitted' | 'review' | 'approved' | 'delivered' | 'rejected'
+
+export interface InterventionApplication {
+  id: number
+  intervention: number
+  intervention_name: string
+  answers: Record<string, string>
+  status: InterventionStatus
+  status_label: string
+  staff_note: string
+  created_at: string
+  updated_at: string
 }
 
 export interface Supporter {
@@ -174,6 +205,11 @@ export interface Supporter {
   has_photo: boolean
   is_verified: boolean
   created_at: string
+  referral_code: string
+  referred_by_name: string
+  identity: IdentitySummary
+  referrals: { total: number; verified: number; required: number; unlocked: boolean }
+  intervention: InterventionApplication | null
 }
 
 export async function registerSupporter(payload: RegisterPayload): Promise<Supporter> {
@@ -247,9 +283,62 @@ export function uploadPicture(image: Blob, caption: string) {
 
 export const deleteUpload = (id: number) => request<void>(`/supporters/me/uploads/${id}/`, { method: 'DELETE', auth: true })
 
+export interface PublicCard {
+  membership_id: string
+  full_name: string
+  position: string
+  lga: string
+  senatorial_district_label: string
+  identity_status: IdentityStatus
+  identity_label: string
+  identity_verified: boolean
+  photo_url: string | null
+  intervention: { name: string; status: InterventionStatus; status_label: string; updated_at: string } | null
+  created_at: string
+}
+
 export interface VerifyResult {
   verified: boolean
-  data: { membership_id: string; full_name: string; lga: string; senatorial_district_label: string; created_at: string }
+  data: PublicCard
+}
+
+export function submitIdentity(nin: string, id_document: Blob) {
+  return request<{ data: IdentitySummary; message: string }>('/supporters/me/identity/', {
+    method: 'POST', body: formData({ nin, id_document: new File([id_document], 'id-card.jpg', { type: 'image/jpeg' }) }), auth: true,
+  })
+}
+
+export interface Referral {
+  full_name: string
+  lga: string
+  identity_status: IdentityStatus
+  identity_label: string
+  verified: boolean
+  created_at: string
+}
+
+export const fetchMyReferrals = async () => (await request<{ data: Referral[] }>('/supporters/me/referrals/', { auth: true })).data
+
+export interface InterventionField {
+  key: string
+  label: string
+  type: 'text' | 'textarea' | 'number' | 'select' | 'phone' | 'date'
+  required?: boolean
+  options?: string[]
+}
+
+export interface InterventionType {
+  id: number
+  name: string
+  summary: string
+  icon: string
+  fields: InterventionField[]
+}
+
+export const fetchInterventions = async () => (await request<{ data: InterventionType[] }>('/supporters/interventions/', { auth: true })).data
+
+export async function applyForIntervention(intervention: number, answers: Record<string, string>) {
+  return (await request<{ data: InterventionApplication }>('/supporters/me/intervention/', jsonPost({ intervention, answers }, true))).data
 }
 
 export const verifyCard = (id: string) => request<VerifyResult>(`/supporters/verify/${encodeURIComponent(id.trim())}/`)
@@ -389,4 +478,118 @@ export function sendAnalytics(payload: Record<string, string>) {
     body: JSON.stringify(payload),
     keepalive: true,
   }).catch(() => undefined)
+}
+
+/** 0803 123 4567 -> tel:+2348031234567 */
+export function telLink(phone: string) {
+  const digits = phone.replace(/\D/g, '')
+  return `tel:+${digits.startsWith('0') ? `234${digits.slice(1)}` : digits}`
+}
+
+// ─── Elections ───────────────────────────────────────────────────────────
+
+export type ElectionLevel = 'pu' | 'ward' | 'lga' | 'zone' | 'state'
+export type ReportKind = 'incident' | 'result'
+
+export interface ElectionAssignment {
+  id: number
+  level: ElectionLevel
+  level_label: string
+  zone: string
+  zone_label: string
+  lga: string
+  ward: string
+  polling_unit_code: string
+  polling_unit: string
+  label: string
+}
+
+export type ElectionDuties =
+  | { is_manager: false; message: string }
+  | {
+      is_manager: true
+      name: string
+      role: string
+      role_label: string
+      can_report_incidents: boolean
+      can_transmit_results: boolean
+      assignments: ElectionAssignment[]
+    }
+
+export interface PartyVotes {
+  party: string
+  votes: number
+}
+
+export interface ElectionReport {
+  id: number
+  kind: ReportKind
+  kind_label: string
+  title: string
+  body: string
+  needs?: string
+  severity: 'low' | 'medium' | 'high' | 'critical'
+  severity_label: string
+  level: ElectionLevel
+  level_label: string
+  zone: string
+  zone_label: string
+  lga: string
+  ward: string
+  polling_unit_code: string
+  polling_unit: string
+  place: string
+  registered_voters: number | null
+  accredited_voters: number | null
+  valid_votes: number | null
+  rejected_votes: number | null
+  party_results: PartyVotes[]
+  status?: 'pending' | 'approved' | 'rejected'
+  status_label?: string
+  review_note?: string
+  media: { kind: 'image' | 'video'; url: string | null }[]
+  created_at: string
+}
+
+export interface ElectionManagerEntry {
+  id: number
+  name: string
+  phone: string
+  role: string
+  photo: string | null
+  level: ElectionLevel
+  level_label: string
+  zone: string
+  zone_label: string
+  lga: string
+  ward: string
+  polling_unit_code: string
+  polling_unit: string
+  is_sample: boolean
+}
+
+const query = (params: Record<string, string>) => {
+  const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString()
+  return q ? `?${q}` : ''
+}
+
+export function fetchElectionDuties() {
+  return request<ElectionDuties>('/elections/me/', { auth: true })
+}
+
+export function fetchMyElectionReports() {
+  return request<ElectionReport[]>('/elections/reports/', { auth: true })
+}
+
+/** Multipart: photos go in `images` (up to 5), one optional `video`. */
+export function submitElectionReport(form: FormData) {
+  return request<{ message: string; report: ElectionReport }>('/elections/reports/', { method: 'POST', body: form, auth: true })
+}
+
+export function fetchElectionFeed(params: Record<string, string>) {
+  return request<ElectionReport[]>(`/elections/feed/${query(params)}`)
+}
+
+export function fetchElectionManagers(params: Record<string, string>) {
+  return request<ElectionManagerEntry[]>(`/elections/managers/${query(params)}`)
 }

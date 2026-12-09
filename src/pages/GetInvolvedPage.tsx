@@ -22,7 +22,7 @@ export default function GetInvolvedPage() {
     }
   }, [hash, pathname])
 
-  const share = `I support ${SITE.candidate} (${SITE.nickname}) for Governor of Niger State. Join the movement and get your supporter card: ${SITE.url}/join`
+  const share = `I support ${SITE.candidate} (${SITE.nickname}) for Governor of Niger State. Become a member: ${SITE.url}/join`
 
   return (
     <div>
@@ -30,7 +30,7 @@ export default function GetInvolvedPage() {
 
       <section className="container-x -mt-10 grid gap-5 sm:-mt-12 md:grid-cols-3">
         {[
-          { icon: <CreditCard className="h-6 w-6" />, title: 'Get your supporter card', body: 'Register and download a card for your WhatsApp status.', to: '/join', cta: 'Join now' },
+          { icon: <CreditCard className="h-6 w-6" />, title: 'Become a member', body: 'Register, get your membership card and your own referral code.', to: '/join', cta: 'Register as a member' },
           { icon: <HandHeart className="h-6 w-6" />, title: 'Volunteer', body: 'Mobilise your ward, be a polling agent or lend your skills.', to: '#volunteer', cta: 'Sign up below' },
           { icon: <MessageCircle className="h-6 w-6" />, title: 'Spread the word', body: 'Share the campaign with family and friends on WhatsApp.', href: whatsappShare(share), cta: 'Share on WhatsApp' },
         ].map((c) => (

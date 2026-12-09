@@ -8,8 +8,12 @@ import { AuthProvider } from './lib/auth'
 import { track } from './lib/analytics'
 
 // Everything but the home page loads on demand, so the first visit on a phone stays light.
-const AboutPage = lazy(() => import('./pages/AboutPage'))
-const AgendaPage = lazy(() => import('./pages/AgendaPage'))
+const DeclarationPage = lazy(() => import('./pages/DeclarationPage'))
+const ManifestoPage = lazy(() => import('./pages/ManifestoPage'))
+const ElectionsPage = lazy(() => import('./pages/elections/ElectionsPage').then((m) => ({ default: m.ElectionsPage })))
+const ElectionDeskPage = lazy(() => import('./pages/elections/ElectionDeskPage').then((m) => ({ default: m.ElectionDeskPage })))
+const ElectionResultsPage = lazy(() => import('./pages/elections/ElectionPublicPages').then((m) => ({ default: m.ElectionResultsPage })))
+const ElectionManagersPage = lazy(() => import('./pages/elections/ElectionPublicPages').then((m) => ({ default: m.ElectionManagersPage })))
 const TourPage = lazy(() => import('./pages/TourPage'))
 const NewsPage = lazy(() => import('./pages/NewsPage'))
 const NewsDetailPage = lazy(() => import('./pages/NewsDetailPage'))
@@ -52,8 +56,14 @@ export default function App() {
             <Suspense fallback={<PageFallback />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/agenda" element={<AgendaPage />} />
+                <Route path="/declaration" element={<DeclarationPage />} />
+                <Route path="/about" element={<DeclarationPage />} />
+                <Route path="/manifesto" element={<ManifestoPage />} />
+                <Route path="/agenda" element={<ManifestoPage />} />
+                <Route path="/elections" element={<div className="elx"><ElectionsPage /></div>} />
+                <Route path="/elections/results" element={<div className="elx"><ElectionResultsPage /></div>} />
+                <Route path="/elections/managers" element={<div className="elx"><ElectionManagersPage /></div>} />
+                <Route path="/elections/:desk" element={<div className="elx"><ElectionDeskPage /></div>} />
                 <Route path="/tour" element={<TourPage />} />
                 <Route path="/news" element={<NewsPage />} />
                 <Route path="/news/:slug" element={<NewsDetailPage />} />

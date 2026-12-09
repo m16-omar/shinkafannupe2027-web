@@ -1,7 +1,7 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Camera, CheckCircle2, Clock, Download, ImagePlus, KeyRound, LogOut, MessageCircle, Save, Trash2, XCircle } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Camera, CheckCircle2, Clock, Download, HandHeart, IdCard, ImagePlus, KeyRound, Lock, LogOut, MessageCircle, Save, Trash2, Users, XCircle } from 'lucide-react'
 import {
   changePassword, deleteUpload, fetchMyPhoto, fetchMyUploads, mediaUrl, updateMe, uploadPicture, type Supporter, type SupporterUpload,
 } from '../services/api'
@@ -10,18 +10,23 @@ import { useApiData } from '../lib/useApiData'
 import { useTitle } from '../lib/useTitle'
 import { downloadCard, preparePhoto } from '../lib/cardImage'
 import { formatDate } from '../lib/date'
-import { SITE, whatsappShare } from '../config'
+import { SITE } from '../config'
 import { CARD_H, CARD_W, SupporterCard, cardDataFrom } from '../components/SupporterCard'
 import { FitToWidth } from '../components/FitToWidth'
 import { FieldError } from '../components/ui'
 import { errorText } from '../components/states'
+import { IdentityTab, InterventionsTab, ReferralCodeBox, ReferralsTab } from './dashboard/MemberTabs'
 
-type Tab = 'card' | 'details' | 'pictures' | 'password'
+type Tab = 'card' | 'identity' | 'referrals' | 'interventions' | 'details' | 'pictures' | 'password'
+const TABS: Tab[] = ['card', 'identity', 'referrals', 'interventions', 'details', 'pictures', 'password']
 
 export default function DashboardPage() {
   useTitle('My dashboard')
   const { supporter, logout } = useAuth()
-  const [tab, setTab] = useState<Tab>('card')
+  const [params, setParams] = useSearchParams()
+  const asked = params.get('tab') as Tab | null
+  const tab: Tab = asked && TABS.includes(asked) ? asked : 'card'
+  const setTab = (t: Tab) => setParams(t === 'card' ? {} : { tab: t }, { replace: true })
 
   if (supporter === null) return <Navigate to="/login" replace />
   if (supporter === undefined) {
@@ -32,7 +37,12 @@ export default function DashboardPage() {
     )
   }
 
-  const tabs: [Tab, string][] = [['card', 'My card'], ['details', 'My details'], ['pictures', 'Share pictures'], ['password', 'Password']]
+  const tabs: [Tab, string][] = [
+    ['card', 'My card'], ['identity', 'Verify identity'], ['referrals', 'Referrals'], ['interventions', 'Interventions'],
+    ['details', 'My details'], ['pictures', 'Share pictures'], ['password', 'Password'],
+  ]
+  const id = supporter.identity
+  const r = supporter.referrals
 
   return (
     <div>
@@ -48,7 +58,33 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <div className="container-x -mt-14 pb-16">
+      <div className="container-x relative -mt-14 pb-16">
+        <div className="mb-4 grid gap-3 sm:grid-cols-3">
+          <StatusTile
+            onClick={() => setTab('identity')}
+            icon={id.status === 'verified' ? <BadgeCheck className="h-5 w-5" /> : id.status === 'pending' ? <Clock className="h-5 w-5" /> : <IdCard className="h-5 w-5" />}
+            tone={id.status === 'verified' ? 'good' : id.status === 'pending' ? 'wait' : 'act'}
+            label="Identity"
+            value={id.status === 'none' ? 'Not verified yet' : id.label}
+            hint={id.status === 'none' || id.status === 'rejected' ? 'Add your NIN →' : id.status === 'pending' ? 'The secretariat is checking' : 'Shown on your card'}
+          />
+          <StatusTile
+            onClick={() => setTab('referrals')}
+            icon={<Users className="h-5 w-5" />}
+            tone="info"
+            label={`Referral code ${supporter.referral_code}`}
+            value={`${r.verified} of ${r.required} verified`}
+            hint={`${r.total} registered with your code`}
+          />
+          <StatusTile
+            onClick={() => setTab('interventions')}
+            icon={supporter.intervention ? <HandHeart className="h-5 w-5" /> : r.unlocked ? <ArrowRight className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
+            tone={supporter.intervention ? 'good' : r.unlocked ? 'act' : 'muted'}
+            label="Interventions"
+            value={supporter.intervention ? supporter.intervention.status_label : r.unlocked ? 'Unlocked' : 'Locked'}
+            hint={supporter.intervention ? supporter.intervention.intervention_name : r.unlocked ? (id.status === 'verified' ? 'Choose one and apply →' : 'Verify your identity to apply') : `Opens at ${r.required} verified referrals`}
+          />
+        </div>
         <div className="card overflow-hidden">
           <div className="flex gap-1 overflow-x-auto border-b border-line p-2" role="tablist">
             {tabs.map(([key, label]) => (
@@ -66,6 +102,9 @@ export default function DashboardPage() {
           </div>
           <div className="p-5 sm:p-8">
             {tab === 'card' && <CardTab supporter={supporter} />}
+            {tab === 'identity' && <IdentityTab supporter={supporter} />}
+            {tab === 'referrals' && <ReferralsTab supporter={supporter} />}
+            {tab === 'interventions' && <InterventionsTab supporter={supporter} />}
             {tab === 'details' && <DetailsTab supporter={supporter} />}
             {tab === 'pictures' && <PicturesTab />}
             {tab === 'password' && <PasswordTab />}
@@ -104,8 +143,8 @@ function CardTab({ supporter }: { supporter: Supporter }) {
         {photo.error ? <p className="mt-3 text-sm text-red-dark">{errorText(photo.error)} <button type="button" onClick={photo.retry} className="font-bold underline">Retry</button></p> : null}
       </div>
       <div className="lg:col-span-5">
-        <h2 className="display text-2xl text-navy">Your supporter card</h2>
-        <p className="mt-2 text-muted">Download it for your WhatsApp status, or share it straight from your phone.</p>
+        <h2 className="display text-2xl text-navy">Your membership card</h2>
+        <p className="mt-2 text-muted">Download it for your WhatsApp status, or share it straight from your phone. The QR code opens your card page so anyone can check it.</p>
         {!supporter.has_photo && (
           <p className="mt-4 flex items-start gap-2 rounded-2xl bg-gold/15 p-4 text-sm text-[#7a4d00]">
             <Camera className="h-5 w-5 shrink-0" /> Your card has no photo yet. Add one under <strong>My details</strong>.
@@ -114,9 +153,9 @@ function CardTab({ supporter }: { supporter: Supporter }) {
         <div className="mt-6 grid gap-3">
           <button type="button" disabled={busy || photoLoading} onClick={() => save(false)} className="btn btn-red"><Download className="h-4 w-4" /> Download card</button>
           <button type="button" disabled={busy || photoLoading} onClick={() => save(true)} className="btn btn-blue"><MessageCircle className="h-4 w-4" /> Share card</button>
-          <a href={whatsappShare(`Join me in the Shinkafan Nupe 2027 movement! Get your supporter card: ${SITE.url}/join`)} target="_blank" rel="noreferrer" className="btn btn-ghost">Invite friends on WhatsApp</a>
-          <Link to={`/verify/${supporter.membership_id}`} className="link-arrow justify-center pt-2 text-sm">See how others verify your card</Link>
+          <Link to={`/verify/${supporter.membership_id}`} className="link-arrow justify-center pt-2 text-sm">See what people see when they scan it</Link>
         </div>
+        <div className="mt-6"><ReferralCodeBox code={supporter.referral_code} compact /></div>
       </div>
     </div>
   )
@@ -325,5 +364,28 @@ function PasswordTab() {
       </div>
       <button type="submit" disabled={busy} className="btn btn-navy">{busy ? 'Saving…' : <><KeyRound className="h-4 w-4" /> Change password</>}</button>
     </form>
+  )
+}
+
+const TONES = {
+  good: 'bg-[#12a150] text-white',
+  wait: 'bg-gold/25 text-[#7a4d00]',
+  act: 'bg-red text-white',
+  info: 'bg-blue text-white',
+  muted: 'bg-paper text-muted ring-1 ring-line',
+}
+
+function StatusTile({ icon, tone, label, value, hint, onClick }: {
+  icon: ReactNode; tone: keyof typeof TONES; label: string; value: string; hint: string; onClick: () => void
+}) {
+  return (
+    <button type="button" onClick={onClick} className="card card-hover flex items-center gap-3 p-4 text-left">
+      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${TONES[tone]}`}>{icon}</span>
+      <span className="min-w-0">
+        <span className="block truncate text-xs font-bold tracking-[0.1em] text-muted uppercase">{label}</span>
+        <span className="block truncate font-bold text-navy">{value}</span>
+        <span className="block truncate text-xs text-muted">{hint}</span>
+      </span>
+    </button>
   )
 }

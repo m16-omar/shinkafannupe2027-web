@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff, LogIn } from 'lucide-react'
 import { login } from '../services/api'
 import { track } from '../lib/analytics'
 import { useAuth } from '../lib/auth'
 import { useTitle } from '../lib/useTitle'
+import { safeNext } from '../lib/next'
 import { SITE } from '../config'
 import { FieldError } from '../components/ui'
 import { errorText } from '../components/states'
@@ -13,6 +14,8 @@ export default function LoginPage() {
   useTitle('Log in')
   const navigate = useNavigate()
   const { supporter } = useAuth()
+  const [params] = useSearchParams()
+  const next = safeNext(params)
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
@@ -20,8 +23,8 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (supporter) navigate('/dashboard', { replace: true })
-  }, [supporter, navigate])
+    if (supporter) navigate(next, { replace: true })
+  }, [supporter, navigate, next])
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -31,7 +34,7 @@ export default function LoginPage() {
     try {
       await login(phone.trim(), password)
       track('login')
-      navigate('/dashboard', { replace: true })
+      navigate(next, { replace: true })
     } catch (err) {
       setError(errorText(err))
     } finally {
@@ -73,7 +76,7 @@ export default function LoginPage() {
           </div>
 
           <div className="mt-7 space-y-2 border-t border-line pt-6 text-sm text-muted">
-            <p>New here? <Link to="/join" className="font-bold text-blue">Get your supporter card</Link></p>
+            <p>New here? <Link to={next !== '/dashboard' ? `/join?next=${encodeURIComponent(next)}` : '/join'} className="font-bold text-blue">Register as a member</Link></p>
             <p>Forgot your password? Call or WhatsApp <a href={`tel:${SITE.phoneIntl}`} className="font-bold text-blue">{SITE.phoneDisplay}</a> and the team will reset it.</p>
           </div>
         </form>

@@ -47,7 +47,7 @@ export async function downloadCard(node: HTMLElement, filename: string, preferSh
   const file = new File([blob], filename, { type: 'image/png' })
   if (preferShare && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'My Shinkafan Nupe 2027 supporter card' })
+      await navigator.share({ files: [file], title: 'My Shinkafan Nupe 2027 membership card' })
       track('whatsapp_share')
       celebrate()
       return

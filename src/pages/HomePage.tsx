@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, CalendarDays, Camera, Download, MapPin, MessageCircle, Sparkles, UserPlus } from 'lucide-react'
-import { AGENDA, LGAS, NEWS, VALUES, ZONES } from '../data/content'
-import { fetchAgenda, fetchNews, fetchStats, fetchTour } from '../services/api'
+import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarDays, Gift, MapPin, MessageCircle, Sparkles, UserPlus } from 'lucide-react'
+import { LGAS, NEWS, ZONES } from '../data/content'
+import { GOVERNANCE_VALUES, MANIFESTO, PILLARS, POSTER_VALUES, SEVEN_COMMITMENTS } from '../data/manifesto'
+import { fetchNews, fetchStats, fetchTour } from '../services/api'
 import { useContent } from '../lib/useContent'
 import { useApiData } from '../lib/useApiData'
 import { useTitle } from '../lib/useTitle'
@@ -12,13 +13,13 @@ import { Countdown, useCountdown } from '../components/Countdown'
 import { CARD_H, CARD_W, SupporterCard } from '../components/SupporterCard'
 import { FitToWidth } from '../components/FitToWidth'
 import { useAuth } from '../lib/auth'
+import { DownloadManifesto } from '../components/DownloadManifesto'
 
 /** Live supporter numbers replace the state facts once registrations pass this. */
 const LIVE_COUNT_FROM = 100
 
 export function HomePage() {
   useTitle()
-  const agenda = useContent('agenda', fetchAgenda, AGENDA)
   const news = useContent('news', fetchNews, NEWS)
   const tour = useContent('tour', fetchTour, [])
   const stats = useApiData('stats', fetchStats)
@@ -27,7 +28,7 @@ export function HomePage() {
 
   const upcoming = tour.filter((t) => t.status === 'Upcoming').slice(0, 3)
   const latest = news.slice(0, 3)
-  const shareText = `I support ${SITE.candidate} (${SITE.nickname}) for Governor of Niger State. Join the movement: ${SITE.url}/join`
+  const shareText = `I support ${SITE.candidate} (${SITE.nickname}) for Governor of Niger State. Become a member: ${SITE.url}/join`
 
   return (
     <div>
@@ -43,20 +44,21 @@ export function HomePage() {
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">
               <strong className="font-bold text-white">{SITE.candidate}</strong> — popularly known as{' '}
               <strong className="font-bold text-white">{SITE.nickname}</strong> — is the {SITE.party}'s candidate for {SITE.office}.
-              Join a movement built on leadership, service and progress for all 25 local governments.
+              His manifesto, <em>Niger Renaissance 2027</em>, sets out a costed plan to take our state{' '}
+              <strong className="font-bold text-white">from untapped potential to productive prosperity</strong>.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link to={isSignedIn ? '/dashboard' : '/join'} className="btn btn-red">
-                {isSignedIn ? 'Open my dashboard' : 'Join the movement'} <ArrowRight className="h-4 w-4" />
+                {isSignedIn ? 'Open my dashboard' : 'Become a member'} <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/agenda" className="btn btn-glass">Explore the agenda</Link>
+              <Link to="/manifesto" className="btn btn-glass">Read the manifesto</Link>
             </div>
 
             {launch.done ? (
               <ul className="mt-10 flex flex-wrap gap-2">
-                {VALUES.map((v) => (
+                {POSTER_VALUES.map((v) => (
                   <li key={v.title} className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 text-sm font-semibold ring-1 ring-white/15">
-                    <Icon name={v.icon} className="h-4 w-4 text-[#7cc0ff]" /> {v.title}
+                    <Icon name={v.icon} className="h-4 w-4 text-[#7cc0ff]" /> {v.title} <span className="font-medium text-white/60">{v.sub}</span>
                   </li>
                 ))}
               </ul>
@@ -117,11 +119,11 @@ export function HomePage() {
       <section className="container-x py-20 sm:py-28">
         <SectionHeading
           chip="What we stand for"
-          title={<>Four commitments.<br className="hidden sm:block" /> One Niger State.</>}
-          intro="The principles behind every promise in this campaign — and the standard we ask you to hold us to."
+          title={<>Five values.<br className="hidden sm:block" /> One Niger State.</>}
+          intro="The governance values in the Niger Renaissance 2027 manifesto, and the standard we ask you to hold us to."
         />
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {VALUES.map((v, i) => (
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          {GOVERNANCE_VALUES.map((v, i) => (
             <li key={v.title} className="card card-hover group relative overflow-hidden p-7">
               <span className="display absolute -top-3 right-4 text-[5.5rem] text-sky select-none" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
@@ -129,8 +131,8 @@ export function HomePage() {
               <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-blue text-white shadow-[0_12px_24px_-12px_rgb(26_120_214)] transition-colors group-hover:bg-red">
                 <Icon name={v.icon} />
               </span>
-              <h3 className="display relative mt-6 text-2xl text-navy">{v.title}</h3>
-              <p className="relative mt-3 leading-relaxed text-muted">{v.body}</p>
+              <h3 className="display relative mt-6 text-xl text-navy">{v.title}</h3>
+              <p className="relative mt-3 text-sm leading-relaxed text-muted">{v.body}</p>
             </li>
           ))}
         </ul>
@@ -142,13 +144,17 @@ export function HomePage() {
           <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div className="absolute -inset-3 rotate-[-3deg] rounded-[2.5rem] bg-gradient-to-br from-blue to-navy" aria-hidden="true" />
             <picture>
-              <source srcSet="/assets/candidate-portrait.webp" type="image/webp" />
+              <source srcSet="/assets/makanta-2.webp" type="image/webp" />
               <img
-                src="/assets/candidate-portrait.jpg"
-                alt={`Official portrait of ${SITE.candidate}`}
+                src="/assets/makanta-2.jpg"
+                alt={`${SITE.candidate}`}
                 loading="lazy"
-                className="relative aspect-[4/5] w-full rounded-[2rem] object-cover object-top shadow-[var(--shadow-lift)]"
+                className="relative aspect-[4/5] w-full rounded-[2rem] bg-white object-cover object-top shadow-[var(--shadow-lift)]"
               />
+            </picture>
+            <picture>
+              <source srcSet="/assets/makanta-1.webp" type="image/webp" />
+              <img src="/assets/makanta-1.jpg" alt="" loading="lazy" className="absolute -bottom-6 -left-3 hidden w-36 rounded-2xl bg-white object-cover ring-4 ring-white shadow-[var(--shadow-lift)] sm:block" />
             </picture>
             <figcaption className="absolute -right-2 -bottom-5 rounded-2xl bg-red px-5 py-3 text-white shadow-[var(--shadow-glow)] sm:-right-5">
               <span className="block text-xs font-bold tracking-[0.16em] text-white/80 uppercase">Vote</span>
@@ -175,7 +181,7 @@ export function HomePage() {
               ))}
             </ul>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/about" className="btn btn-navy">Read his story <ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/declaration" className="btn btn-navy">Read my declaration <ArrowRight className="h-4 w-4" /></Link>
               <a href={whatsappShare(shareText)} target="_blank" rel="noreferrer" className="btn btn-ghost">
                 <MessageCircle className="h-4 w-4" /> Share on WhatsApp
               </a>
@@ -184,31 +190,51 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ───────────── Agenda ───────────── */}
+      {/* ───────────── Manifesto ───────────── */}
       <section className="container-x py-20 sm:py-28">
         <SectionHeading
-          chip="The agenda"
-          title={<>A plan for every<br className="hidden sm:block" /> part of Niger State</>}
-          intro="Six priorities for a renaissance you can see — on the farm, on the road, in the classroom and in the clinic."
-          action={<Link to="/agenda" className="btn btn-ghost">Full agenda <ArrowRight className="h-4 w-4" /></Link>}
+          chip="The manifesto"
+          title={<>Niger Renaissance 2027</>}
+          intro={`Three pillars, one costed plan for 2027–2031. ${MANIFESTO.lines.join(' ')}`}
+          action={<DownloadManifesto className="btn btn-ghost" label="Download" />}
         />
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {agenda.map((p) => (
+        <ul className="mt-12 grid gap-5 lg:grid-cols-3">
+          {PILLARS.map((p) => (
             <li key={p.slug}>
-              <Link to={`/agenda?p=${p.slug}`} className="card card-hover group flex h-full flex-col p-7">
+              <Link to={`/manifesto#${p.slug}`} className="card card-hover group flex h-full flex-col p-7">
                 <div className="flex items-center justify-between">
                   <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sky text-blue transition-colors group-hover:bg-blue group-hover:text-white">
                     <Icon name={p.icon} />
                   </span>
-                  <span className="display text-3xl text-sky-2">{String(p.order).padStart(2, '0')}</span>
+                  <span className="display text-2xl text-navy">{p.envelope}</span>
                 </div>
-                <h3 className="display mt-6 text-2xl text-navy">{p.title}</h3>
+                <p className="mt-6 text-xs font-bold tracking-[0.14em] text-red uppercase">Pillar {p.n} · {p.commitment}</p>
+                <h3 className="display mt-1 text-2xl text-navy">{p.title}</h3>
                 <p className="mt-3 flex-1 leading-relaxed text-muted">{p.summary}</p>
                 <span className="link-arrow mt-6 text-sm">Read more <ArrowRight className="h-4 w-4" /></span>
               </Link>
             </li>
           ))}
         </ul>
+        <div className="mt-5 grid gap-5 lg:grid-cols-3">
+          <div className="bg-hero relative overflow-hidden rounded-[1.75rem] p-7 text-white lg:col-span-1">
+            <p className="text-xs font-bold tracking-[0.14em] text-white/60 uppercase">No ward left behind</p>
+            <p className="display mt-2 text-3xl">One impactful project in each of the 274 wards</p>
+            <p className="mt-3 text-sm text-white/75">₦250m average per ward · ₦68.5bn ring-fenced. Each ward helps choose its own priority.</p>
+          </div>
+          <div className="card p-7 lg:col-span-2">
+            <p className="text-xs font-bold tracking-[0.14em] text-muted uppercase">The seven commitments of 2027</p>
+            <ol className="mt-4 flex flex-wrap gap-2">
+              {SEVEN_COMMITMENTS.map((c, i) => (
+                <li key={c.title} className="inline-flex items-center gap-2 rounded-full bg-paper py-1.5 pr-4 pl-1.5 font-semibold text-navy ring-1 ring-line">
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-navy text-xs text-white">{i + 1}</span> {c.title}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-5 text-sm text-muted">{MANIFESTO.disclaimer}</p>
+            <Link to="/manifesto" className="link-arrow mt-4 text-sm">See the full plan and budget <ArrowRight className="h-4 w-4" /></Link>
+          </div>
+        </div>
       </section>
 
       {/* ───────────── Supporter card ───────────── */}
@@ -216,16 +242,16 @@ export function HomePage() {
         <div className="grid-lines pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="container-x relative grid items-center gap-14 py-20 sm:py-28 lg:grid-cols-2">
           <div className="min-w-0">
-            <Chip dark>Supporter card</Chip>
+            <Chip dark>Membership</Chip>
             <h2 className="display mt-5 text-[2.6rem] sm:text-6xl">Stand up.<br />Be counted.</h2>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-white/80">
-              Register in under two minutes and download your own Shinkafan Nupe 2027 card — sized for your WhatsApp status.
+              Register as a member in two minutes. You get a membership card with a QR code, your own referral code and a dashboard to follow your progress.
             </p>
             <ol className="mt-10 grid max-w-lg gap-4 sm:grid-cols-3">
               {[
-                { icon: <UserPlus className="h-5 w-5" />, t: 'Your details' },
-                { icon: <Camera className="h-5 w-5" />, t: 'Add a photo' },
-                { icon: <Download className="h-5 w-5" />, t: 'Download & share' },
+                { icon: <UserPlus className="h-5 w-5" />, t: 'Register as a member' },
+                { icon: <BadgeCheck className="h-5 w-5" />, t: 'Verify your identity' },
+                { icon: <Gift className="h-5 w-5" />, t: 'Refer and unlock support' },
               ].map((s, i) => (
                 <li key={s.t} className="rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/10">
                   <span className="flex items-center justify-between text-[#7cc0ff]">{s.icon}<span className="display text-white/30">{i + 1}</span></span>
@@ -234,13 +260,13 @@ export function HomePage() {
               ))}
             </ol>
             <Link to={isSignedIn ? '/dashboard' : '/join'} className="btn btn-red mt-10">
-              {isSignedIn ? 'Download my card' : 'Make my card'} <ArrowRight className="h-4 w-4" />
+              {isSignedIn ? 'Open my dashboard' : 'Become a member'} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           <div className="min-w-0">
             <div className="mx-auto max-w-[540px] rotate-[-4deg] rounded-[22px] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)] transition-transform duration-500 hover:rotate-0">
               <FitToWidth width={CARD_W} height={CARD_H}>
-                <SupporterCard data={{ membershipId: 'SN27-BI-7K3QX9', fullName: 'Your Name Here', lga: 'Bida', zone: 'Niger South', ward: 'Your ward', position: 'Member' }} />
+                <SupporterCard data={{ membershipId: 'SN27-BI-7K3QX9', fullName: 'Your Name Here', lga: 'Bida', ward: 'Your ward', pollingUnit: 'Your polling unit', position: 'Member', referralCode: '7K3QX9', identity: 'verified' }} />
               </FitToWidth>
             </div>
           </div>
@@ -251,10 +277,10 @@ export function HomePage() {
       <section className="container-x py-20 sm:py-24">
         {stats.data && stats.data.total_registered >= LIVE_COUNT_FROM ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat value={stats.data.total_registered.toLocaleString()} label="Registered supporters" note="and counting" highlight />
+            <Stat value={stats.data.total_registered.toLocaleString()} label="Registered members" note="and counting" highlight />
             {ZONES.map((z) => {
               const count = stats.data!.by_senatorial_district.find((d) => d.senatorial_district === z.code)?.count ?? 0
-              return <Stat key={z.code} value={count.toLocaleString()} label={z.name} note={`supporters · ${z.lgas.length} LGAs`} />
+              return <Stat key={z.code} value={count.toLocaleString()} label={z.name} note={`members · ${z.lgas.length} LGAs`} />
             })}
           </div>
         ) : (

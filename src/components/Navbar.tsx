@@ -5,9 +5,10 @@ import { useAuth } from '../lib/auth'
 import { SITE } from '../config'
 
 export const NAV_LINKS = [
-  { name: 'About', path: '/about' },
-  { name: 'Agenda', path: '/agenda' },
+  { name: 'My Declaration', path: '/declaration' },
+  { name: 'Manifesto', path: '/manifesto' },
   { name: 'Tour', path: '/tour' },
+  { name: 'Elections', path: '/elections' },
   { name: 'News', path: '/news' },
   { name: 'Gallery', path: '/gallery' },
   { name: 'Get Involved', path: '/get-involved' },
@@ -77,13 +78,13 @@ export function Navbar() {
             <Brand />
           </Link>
 
-          <div className="hidden items-center gap-1 xl:flex">
+          <div className="hidden items-center gap-0.5 xl:flex">
             {NAV_LINKS.map((link) => (
               <NavLink
                 key={link.path}
                 to={link.path}
                 className={({ isActive }) =>
-                  `rounded-full px-3.5 py-2 text-[0.92rem] font-semibold transition-colors ${
+                  `rounded-full px-2.5 py-2 text-[0.88rem] font-semibold whitespace-nowrap transition-colors 2xl:px-3.5 2xl:text-[0.92rem] ${
                     isActive ? 'bg-sky text-blue-dark' : 'text-ink/75 hover:bg-paper hover:text-navy'
                   }`
                 }
@@ -100,11 +101,11 @@ export function Navbar() {
               </Link>
             ) : (
               <>
-                <Link to="/login" onClick={close} className="btn btn-ghost btn-sm hidden xl:inline-flex">
-                  Log in
+                <Link to="/login" onClick={close} className="btn btn-ghost btn-sm hidden !px-3 xl:inline-flex" aria-label="Log in">
+                  <UserRound className="h-4 w-4" /><span className="hidden 2xl:inline">Log in</span>
                 </Link>
                 <Link to="/join" onClick={close} className="btn btn-red btn-sm hidden sm:inline-flex">
-                  Join the movement
+                  Become a member
                 </Link>
               </>
             )}
@@ -145,7 +146,7 @@ export function Navbar() {
                 <Link to="/dashboard" onClick={close} className="btn btn-red w-full">My dashboard</Link>
               ) : (
                 <>
-                  <Link to="/join" onClick={close} className="btn btn-red w-full">Join the movement</Link>
+                  <Link to="/join" onClick={close} className="btn btn-red w-full">Become a member</Link>
                   <Link to="/login" onClick={close} className="btn btn-glass w-full">Log in</Link>
                 </>
               )}

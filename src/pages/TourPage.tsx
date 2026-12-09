@@ -1,162 +1,214 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { BellRing, CalendarDays, Clock, MapPin, Users } from 'lucide-react'
-import { ZONES, type AttendanceResponse, type TourStop } from '../data/content'
+import { ArrowRight, BellRing, CalendarDays, Check, Clock, HelpCircle, Loader2, MapPin, Users, X } from 'lucide-react'
+import type { AttendanceResponse, TourStop as Stop } from '../data/content'
 import { fetchTour, respondToStop } from '../services/api'
 import { useApiData } from '../lib/useApiData'
 import { useAuth } from '../lib/auth'
 import { useTitle } from '../lib/useTitle'
 import { splitDate } from '../lib/date'
 import { PageHero } from '../components/ui'
-import { EmptyState, ErrorState, LoadingGrid, errorText } from '../components/states'
+import { EmptyState, ErrorState, errorText } from '../components/states'
 
-const ANSWERS: [AttendanceResponse, string][] = [['yes', "I'll be there"], ['maybe', 'Maybe'], ['no', "Can't make it"]]
+/*
+ * One tour: the Gubernatorial Campaign Council (GCC). Same layout as the NCM site's tour pages,
+ * without the second (movement) tour.
+ */
+export const TOUR = {
+  short: 'GCC Tour',
+  name: 'Gubernatorial Campaign Council',
+  intro:
+    'Campaign council rallies, inaugurations and stakeholder meetings led by the Gubernatorial Campaign Council across Niger South, Niger East and Niger North.',
+}
+
+const BACK = '/tour'
 
 export default function TourPage() {
   useTitle('Campaign tour')
-  const { data, error, loading, retry, set } = useApiData('tour', fetchTour)
-  const [tab, setTab] = useState<'Upcoming' | 'Completed'>('Upcoming')
-  const [zone, setZone] = useState('')
+  const { supporter } = useAuth()
+  // Reload when the person signs in or out, so their own answers show.
+  const signedIn = supporter ? 'in' : supporter === null ? 'out' : 'checking'
+  const { data, error, loading, retry, set } = useApiData(signedIn === 'checking' ? null : `tour:${signedIn}`, fetchTour)
 
-  const stops = (data ?? []).filter((t) => (tab === 'Upcoming' ? t.status !== 'Completed' : t.status === 'Completed'))
-  const shown = zone ? stops.filter((t) => t.zone.startsWith(zone)) : stops
-  const ordered = tab === 'Completed' ? [...shown].reverse() : shown
+  const list = data ?? []
+  const upcoming = list.filter((t) => t.status !== 'Completed')
+  const past = list.filter((t) => t.status === 'Completed').reverse()
 
   const update = (id: number, myResponse: AttendanceResponse) =>
     data && set(data.map((t) => (t.id === id ? { ...t, myResponse } : t)))
 
   return (
     <div>
-      <PageHero
-        chip="On the road"
-        title={<>Campaign tour</>}
-        intro="Town halls, rallies and consultations across Niger South, Niger East and Niger North. Come and meet the candidate."
-      />
+      <PageHero chip={`Campaign tour · ${TOUR.short}`} title={<>{TOUR.name}</>} intro={TOUR.intro} />
 
       <section className="container-x py-12 sm:py-16">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex rounded-full bg-white p-1 ring-1 ring-line" role="tablist">
-            {(['Upcoming', 'Completed'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={tab === t}
-                onClick={() => setTab(t)}
-                className={`rounded-full px-5 py-2 text-sm font-bold transition-colors ${tab === t ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`}
-              >
-                {t === 'Upcoming' ? 'Upcoming' : 'Past stops'}
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {[['', 'All zones'], ...ZONES.map((z) => [z.name, z.name])].map(([v, label]) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setZone(v)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold ring-1 transition-colors ${zone === v ? 'bg-sky text-blue-dark ring-blue/30' : 'bg-white text-muted ring-line hover:text-navy'}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+        <div className="flex items-baseline justify-between border-b border-line pb-4">
+          <p className="text-xs font-extrabold tracking-[0.18em] text-blue uppercase">Upcoming stops</p>
+          {!loading && !error && <span className="text-sm font-semibold text-muted">{upcoming.length} scheduled</span>}
         </div>
 
-        <div className="mt-10">
-          {loading ? (
-            <LoadingGrid count={3} className="lg:grid-cols-1" />
-          ) : error ? (
-            <ErrorState error={error} onRetry={retry} title="Could not load the tour" />
-          ) : ordered.length === 0 ? (
+        {loading || signedIn === 'checking' ? (
+          <div className="space-y-4 py-6" aria-busy="true">
+            {[0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-3xl bg-sky/60" />)}
+          </div>
+        ) : error ? (
+          <div className="pt-8"><ErrorState error={error} onRetry={retry} title="Could not load tour dates" /></div>
+        ) : upcoming.length === 0 ? (
+          <div className="pt-8">
             <EmptyState
               icon={<CalendarDays className="h-8 w-8" />}
-              title={tab === 'Upcoming' ? 'New dates coming soon' : 'No past stops yet'}
+              title="No dates yet"
               action={<Link to="/get-involved#updates" className="btn btn-blue"><BellRing className="h-4 w-4" /> Alert me when the tour is near me</Link>}
             >
-              The campaign is planning visits to every local government. Sign up and we'll tell you when the candidate is coming to your area.
+              New {TOUR.short} dates are being confirmed. Sign up and we'll tell you when the campaign council is coming to your area.
             </EmptyState>
-          ) : (
-            <ul className="grid gap-5">
-              {ordered.map((t) => <StopCard key={t.id} stop={t} onAnswer={update} />)}
+          </div>
+        ) : (
+          <ol>
+            {upcoming.map((t) => <StopRow key={t.id} stop={t} onAnswer={update} />)}
+          </ol>
+        )}
+
+        {past.length > 0 && (
+          <div className="mt-16">
+            <div className="border-b border-line pb-4">
+              <p className="text-xs font-extrabold tracking-[0.18em] text-blue uppercase">Where we've been</p>
+            </div>
+            <ul>
+              {past.map((t) => (
+                <li key={t.id} className="grid gap-1 border-b border-line py-4 sm:grid-cols-12 sm:gap-6">
+                  <span className="text-sm font-bold text-navy sm:col-span-3">{t.date}</span>
+                  <span className="font-semibold text-ink sm:col-span-6">{t.title}</span>
+                  <span className="text-sm text-muted sm:col-span-3 sm:text-right">{t.lga}</span>
+                </li>
+              ))}
             </ul>
-          )}
-        </div>
+          </div>
+        )}
       </section>
+
+      <InviteBand />
     </div>
   )
 }
 
-function StopCard({ stop, onAnswer }: { stop: TourStop; onAnswer: (id: number, r: AttendanceResponse) => void }) {
-  const { isSignedIn } = useAuth()
-  const [busy, setBusy] = useState(false)
+function StopRow({ stop, onAnswer }: { stop: Stop; onAnswer: (id: number, r: AttendanceResponse) => void }) {
   const d = splitDate(stop.date)
-  const canAnswer = stop.status !== 'Completed'
+  return (
+    <li className="grid gap-5 border-b border-line py-8 md:grid-cols-12 md:gap-10 md:py-10">
+      <div className="flex items-baseline gap-4 md:col-span-3 md:block">
+        <div className="display text-6xl text-navy sm:text-8xl">{d.day}</div>
+        <div>
+          <div className="display text-2xl text-navy">{d.month} {d.year}</div>
+          <div className="text-sm text-muted">{d.weekday}</div>
+        </div>
+      </div>
 
-  const answer = async (r: AttendanceResponse) => {
-    setBusy(true)
+      <div className="min-w-0 md:col-span-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-navy px-3 py-1 text-xs font-bold tracking-[0.1em] text-white uppercase">{stop.lga}</span>
+          <span className="rounded-full bg-sky px-3 py-1 text-xs font-bold tracking-[0.1em] text-blue-dark uppercase">{stop.zone}</span>
+          {stop.status === 'Postponed' && (
+            <span className="rounded-full bg-red px-3 py-1 text-xs font-bold tracking-[0.1em] text-white uppercase">Postponed</span>
+          )}
+        </div>
+        <h2 className="display mt-4 text-2xl leading-snug text-navy sm:text-3xl">{stop.title}</h2>
+        {stop.description && <p className="mt-3 leading-relaxed text-ink/75">{stop.description}</p>}
+        <div className="mt-4 space-y-2 text-sm">
+          <div className="flex gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-red" /><span className="font-semibold text-ink">{stop.venue}</span></div>
+          <div className="flex gap-2.5"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-red" /><span className="font-semibold text-ink">{stop.time}</span></div>
+          {stop.audience && (
+            <div className="flex gap-2.5"><Users className="mt-0.5 h-4 w-4 shrink-0 text-red" /><span className="font-semibold text-ink">{stop.audience}</span></div>
+          )}
+        </div>
+      </div>
+
+      <div className="md:col-span-3">
+        {stop.status === 'Upcoming' && <AttendancePicker stop={stop} onAnswer={onAnswer} />}
+      </div>
+    </li>
+  )
+}
+
+const CHOICES: { value: AttendanceResponse; label: string; Icon: typeof Check; on: string }[] = [
+  { value: 'yes', label: 'I will attend', Icon: Check, on: 'bg-blue text-white border-blue' },
+  { value: 'no', label: 'I will not attend', Icon: X, on: 'bg-red text-white border-red' },
+  { value: 'maybe', label: 'I am not sure yet', Icon: HelpCircle, on: 'bg-navy text-white border-navy' },
+]
+
+/** New visitors register first; signed-in supporters answer with one tap and can change it later. */
+function AttendancePicker({ stop, onAnswer }: { stop: Stop; onAnswer: (id: number, r: AttendanceResponse) => void }) {
+  const { supporter } = useAuth()
+  const [saving, setSaving] = useState<AttendanceResponse | null>(null)
+  const answer = stop.myResponse ?? null
+
+  if (supporter === undefined) {
+    return <div className="flex items-center gap-2 text-sm text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Checking your account…</div>
+  }
+  if (!supporter) {
+    return (
+      <div>
+        <Link to={`/join?next=${encodeURIComponent(BACK)}`} className="btn btn-red w-full">Register to attend</Link>
+        <p className="mt-2 text-center text-xs text-muted">
+          Already registered? <Link to={`/login?next=${encodeURIComponent(BACK)}`} className="font-bold text-blue underline">Log in</Link>
+        </p>
+      </div>
+    )
+  }
+
+  const choose = async (value: AttendanceResponse) => {
+    if (saving || value === answer) return
+    setSaving(value)
     try {
-      const res = await respondToStop(stop.id, r)
+      const res = await respondToStop(stop.id, value)
       onAnswer(stop.id, res.response)
       toast.success(res.message)
     } catch (err) {
       toast.error(errorText(err))
     } finally {
-      setBusy(false)
+      setSaving(null)
     }
   }
 
   return (
-    <li className="card overflow-hidden">
-      <div className="flex flex-col sm:flex-row">
-        <div className="flex items-center gap-4 bg-navy px-6 py-5 text-white sm:w-44 sm:flex-col sm:justify-center sm:gap-1 sm:text-center">
-          <span className="display text-5xl">{d.day}</span>
-          <span>
-            <span className="block text-sm font-bold tracking-widest">{d.month} {d.year}</span>
-            <span className="block text-xs text-white/65">{d.weekday}</span>
-          </span>
-        </div>
-        <div className="flex-1 p-6 sm:p-7">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-sky px-3 py-1 text-xs font-bold text-blue-dark">{stop.zone}</span>
-            {stop.status === 'Postponed' && <span className="rounded-full bg-gold/20 px-3 py-1 text-xs font-bold text-[#8a5a00]">Postponed</span>}
-          </div>
-          <h3 className="display mt-3 text-2xl text-navy">{stop.title}</h3>
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
-            <li className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {stop.venue}, {stop.lga}</li>
-            <li className="flex items-center gap-1.5"><Clock className="h-4 w-4" /> {stop.time}</li>
-            <li className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {stop.audience}</li>
-          </ul>
-          {stop.description && <p className="mt-4 leading-relaxed text-ink/80">{stop.description}</p>}
-
-          {canAnswer && (
-            <div className="mt-5 border-t border-line pt-5">
-              {isSignedIn ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="mr-1 text-sm font-semibold text-muted">Will you attend?</span>
-                  {ANSWERS.map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      disabled={busy}
-                      onClick={() => answer(value)}
-                      aria-pressed={stop.myResponse === value}
-                      className={`btn btn-sm ${stop.myResponse === value ? (value === 'yes' ? 'btn-blue' : 'btn-navy') : 'btn-ghost'}`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted">
-                  <Link to="/login" className="font-bold text-blue">Log in</Link> or <Link to="/join" className="font-bold text-blue">join</Link> to tell the team you're coming.
-                </p>
-              )}
-            </div>
-          )}
-        </div>
+    <fieldset>
+      <legend className="mb-2 text-xs font-extrabold tracking-[0.12em] text-navy uppercase">Will you attend?</legend>
+      <div className="grid gap-2">
+        {CHOICES.map(({ value, label, Icon, on }) => {
+          const selected = answer === value
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={selected}
+              disabled={Boolean(saving)}
+              onClick={() => choose(value)}
+              className={`flex min-h-12 items-center gap-2 rounded-xl border px-3 text-left text-sm font-bold transition-colors disabled:opacity-70 ${selected ? on : 'border-line bg-white text-ink hover:border-blue/40 hover:bg-sky/50'}`}
+            >
+              {saving === value ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Icon className="h-4 w-4 shrink-0" />}
+              {label}
+            </button>
+          )
+        })}
       </div>
-    </li>
+      <p className="mt-2 text-xs text-muted">{answer ? 'Saved. You can change your answer any time.' : 'Tap one to save your answer.'}</p>
+    </fieldset>
+  )
+}
+
+function InviteBand() {
+  return (
+    <section className="bg-navy text-white">
+      <div className="container-x flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center lg:py-16">
+        <div>
+          <h2 className="display text-4xl sm:text-5xl">Invite us to your community</h2>
+          <p className="mt-3 max-w-xl text-white/75">
+            Community elders and ward coordinators can send an invitation directly to the Gubernatorial Campaign Council.
+          </p>
+        </div>
+        <Link to="/contact?topic=event" className="btn btn-red shrink-0">Send an invitation <ArrowRight className="h-4 w-4" /></Link>
+      </div>
+    </section>
   )
 }

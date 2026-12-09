@@ -18,6 +18,14 @@
   --color-line: #e3e9f1;
   --color-paper: #f6f8fc;
   --color-gold: #f5b83d;
+  /* Names used by the election pages ported from the NCM site */
+  --color-ink-soft: #52617a;
+  --color-signal: #ef2b22;
+  --color-forest: #0b2f5a;
+  --color-mint: #7cc0ff;
+  --color-brand: #1a78d6;
+  --color-brand-dark: #1463b3;
+  --color-paper-2: #e8f1fb;
 
   --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
@@ -210,7 +218,28 @@
   .prose-sn p:first-child { margin-top: 0; }
 
   .reveal { animation: var(--animate-rise); }
+
+  /* Election pages (ported from the NCM site): their form and button names, in this site's style */
+  .field-label { display: block; font-size: 0.85rem; font-weight: 650; color: var(--color-ink); margin-bottom: 0.4rem; }
+  .field {
+    width: 100%; min-height: 3.1rem; background: #fff; border: 1.5px solid var(--color-line); border-radius: 0.9rem;
+    padding: 0.75rem 0.95rem; font-size: 1rem; color: var(--color-ink);
+  }
+  .field:focus { outline: none; border-color: var(--color-blue); box-shadow: 0 0 0 4px rgb(26 120 214 / 0.14); }
+  .field[aria-invalid='true'] { border-color: var(--color-red); }
+  select.field { appearance: none; padding-right: 2.6rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%2352617a' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 1rem center; }
+  textarea.field { min-height: 7rem; }
+  .btn-ink { background: var(--color-navy); color: #fff; }
+  .btn-ink:hover { background: var(--color-navy-2); }
+  .btn-paper { background: #fff; color: var(--color-navy); box-shadow: inset 0 0 0 1.5px var(--color-line); }
+  .eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 }
+
+/* Election pages: soften the NCM outlines. Unlayered, so these win over Tailwind utilities. */
+.elx .border-ink { border-color: var(--color-line); }
+.elx .border-2.border-ink { border-width: 1px; border-radius: 1.25rem; box-shadow: var(--shadow-soft); }
+.elx .bg-forest.border-2 { border-color: transparent; }
+.elx [class*='hover:shadow-[6px']:hover { box-shadow: var(--shadow-lift); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
