@@ -77,7 +77,7 @@ export default function ContactPage() {
             })}
           </ul>
 
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             {done ? (
               <div className="card reveal p-8 text-center sm:p-12" role="status">
                 <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-blue text-white"><CheckCircle2 className="h-8 w-8" /></span>

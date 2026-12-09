@@ -79,7 +79,7 @@ export function IdentityTab({ supporter }: { supporter: Supporter }) {
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-8 lg:grid-cols-12">
-      <div className="lg:col-span-5">
+      <div className="min-w-0 lg:col-span-5">
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-sky text-blue"><IdCard className="h-7 w-7" /></span>
         <h2 className="display mt-4 text-3xl text-navy">Verify your identity</h2>
         <p className="mt-2 text-muted">
@@ -198,8 +198,8 @@ export function ReferralsTab({ supporter }: { supporter: Supporter }) {
         </div>
         {supporter.referred_by_name && <p className="text-sm text-muted">You were referred by <strong className="text-navy">{supporter.referred_by_name}</strong>.</p>}
       </div>
-      <div className="lg:col-span-7">
-        <div className="flex items-baseline justify-between">
+      <div className="min-w-0 lg:col-span-7">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 className="display text-2xl text-navy">People you referred</h2>
           <span className="text-sm text-muted">{r.total} registered · {r.verified} verified</span>
         </div>
@@ -288,7 +288,7 @@ export function InterventionsTab({ supporter }: { supporter: Supporter }) {
   if (!r.unlocked) {
     return (
       <div className="grid gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <span className="grid h-14 w-14 place-items-center rounded-2xl bg-navy text-white"><Lock className="h-7 w-7" /></span>
           <h2 className="display mt-4 text-3xl text-navy">Interventions unlock at {r.required} verified referrals</h2>
           <p className="mt-2 text-muted">
@@ -297,7 +297,7 @@ export function InterventionsTab({ supporter }: { supporter: Supporter }) {
           <div className="mt-6 rounded-2xl bg-paper p-5 ring-1 ring-line"><ProgressMeter verified={r.verified} required={r.required} /></div>
           <div className="mt-5"><ReferralCodeBox code={supporter.referral_code} compact /></div>
         </div>
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <h3 className="text-sm font-bold tracking-[0.14em] text-muted uppercase">Available interventions</h3>
           <InterventionGrid list={list} locked />
         </div>

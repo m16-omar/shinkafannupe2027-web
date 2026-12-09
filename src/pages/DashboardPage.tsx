@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ArrowRight, BadgeCheck, Camera, CheckCircle2, Clock, Download, HandHeart, IdCard, ImagePlus, KeyRound, Lock, LogOut, MessageCircle, Save, Trash2, Users, XCircle } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Camera, CheckCircle2, Clock, Download, HandHeart, IdCard, ImagePlus, KeyRound, Lock, LogOut, MessageCircle, Save, Trash2, UserRound, Users, XCircle } from 'lucide-react'
 import {
   changePassword, deleteUpload, fetchMyPhoto, fetchMyUploads, mediaUrl, updateMe, uploadPicture, type Supporter, type SupporterUpload,
 } from '../services/api'
@@ -37,9 +37,14 @@ export default function DashboardPage() {
     )
   }
 
-  const tabs: [Tab, string][] = [
-    ['card', 'My card'], ['identity', 'Verify identity'], ['referrals', 'Referrals'], ['interventions', 'Interventions'],
-    ['details', 'My details'], ['pictures', 'Share pictures'], ['password', 'Password'],
+  const tabs: [Tab, string, string, ReactNode][] = [
+    ['card', 'My card', 'Card', <IdCard key="i" className="h-5 w-5" />],
+    ['identity', 'Verify identity', 'Identity', <BadgeCheck key="i" className="h-5 w-5" />],
+    ['referrals', 'Referrals', 'Referrals', <Users key="i" className="h-5 w-5" />],
+    ['interventions', 'Interventions', 'Support', <HandHeart key="i" className="h-5 w-5" />],
+    ['details', 'My details', 'Details', <UserRound key="i" className="h-5 w-5" />],
+    ['pictures', 'Share pictures', 'Pictures', <ImagePlus key="i" className="h-5 w-5" />],
+    ['password', 'Password', 'Password', <KeyRound key="i" className="h-5 w-5" />],
   ]
   const id = supporter.identity
   const r = supporter.referrals
@@ -59,7 +64,7 @@ export default function DashboardPage() {
       </header>
 
       <div className="container-x relative -mt-14 pb-16">
-        <div className="mb-4 grid gap-3 sm:grid-cols-3">
+        <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
           <StatusTile
             onClick={() => setTab('identity')}
             icon={id.status === 'verified' ? <BadgeCheck className="h-5 w-5" /> : id.status === 'pending' ? <Clock className="h-5 w-5" /> : <IdCard className="h-5 w-5" />}
@@ -72,7 +77,7 @@ export default function DashboardPage() {
             onClick={() => setTab('referrals')}
             icon={<Users className="h-5 w-5" />}
             tone="info"
-            label={`Referral code ${supporter.referral_code}`}
+            label="Referrals"
             value={`${r.verified} of ${r.required} verified`}
             hint={`${r.total} registered with your code`}
           />
@@ -86,17 +91,19 @@ export default function DashboardPage() {
           />
         </div>
         <div className="card overflow-hidden">
-          <div className="flex gap-1 overflow-x-auto border-b border-line p-2" role="tablist">
-            {tabs.map(([key, label]) => (
+          <div className="grid grid-cols-4 gap-1 border-b border-line p-2 sm:flex sm:flex-wrap" role="tablist" aria-label="Dashboard sections">
+            {tabs.map(([key, label, short, icon]) => (
               <button
                 key={key}
                 type="button"
                 role="tab"
                 aria-selected={tab === key}
                 onClick={() => setTab(key)}
-                className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition-colors ${tab === key ? 'bg-navy text-white' : 'text-muted hover:bg-paper hover:text-navy'}`}
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-bold transition-colors sm:min-h-0 sm:flex-row sm:gap-2 sm:rounded-full sm:px-4 sm:py-2.5 sm:text-sm ${tab === key ? 'bg-navy text-white' : 'text-muted hover:bg-paper hover:text-navy'}`}
               >
-                {label}
+                <span className="sm:hidden">{icon}</span>
+                <span className="sm:hidden">{short}</span>
+                <span className="hidden sm:inline">{label}</span>
               </button>
             ))}
           </div>
@@ -135,19 +142,19 @@ function CardTab({ supporter }: { supporter: Supporter }) {
 
   return (
     <div className="grid gap-8 lg:grid-cols-12">
-      <div className="lg:col-span-7">
+      <div className="min-w-0 lg:col-span-7">
         <div className="relative rounded-[22px] shadow-[var(--shadow-lift)]">
           <FitToWidth width={CARD_W} height={CARD_H}><SupporterCard ref={cardRef} data={cardDataFrom(supporter, photo.data)} /></FitToWidth>
           {photoLoading && <div className="absolute inset-0 grid place-items-center rounded-[22px] bg-white/60 text-sm font-semibold text-navy">Loading your photo…</div>}
         </div>
         {photo.error ? <p className="mt-3 text-sm text-red-dark">{errorText(photo.error)} <button type="button" onClick={photo.retry} className="font-bold underline">Retry</button></p> : null}
       </div>
-      <div className="lg:col-span-5">
+      <div className="min-w-0 lg:col-span-5">
         <h2 className="display text-2xl text-navy">Your membership card</h2>
         <p className="mt-2 text-muted">Download it for your WhatsApp status, or share it straight from your phone. The QR code opens your card page so anyone can check it.</p>
         {!supporter.has_photo && (
           <p className="mt-4 flex items-start gap-2 rounded-2xl bg-gold/15 p-4 text-sm text-[#7a4d00]">
-            <Camera className="h-5 w-5 shrink-0" /> Your card has no photo yet. Add one under <strong>My details</strong>.
+            <Camera className="h-5 w-5 shrink-0" /> <span>Your card has no photo yet. Add one under <strong>My details</strong>.</span>
           </p>
         )}
         <div className="mt-6 grid gap-3">
@@ -294,7 +301,7 @@ function PicturesTab() {
         <button type="submit" disabled={busy || !file} className="btn btn-blue">{busy ? 'Uploading…' : 'Send to the team'}</button>
       </form>
 
-      <div className="lg:col-span-7">
+      <div className="min-w-0 lg:col-span-7">
         <h3 className="text-sm font-bold tracking-[0.14em] text-muted uppercase">Your pictures</h3>
         {uploads.loading ? (
           <p className="mt-4 text-muted">Loading…</p>
@@ -379,12 +386,12 @@ function StatusTile({ icon, tone, label, value, hint, onClick }: {
   icon: ReactNode; tone: keyof typeof TONES; label: string; value: string; hint: string; onClick: () => void
 }) {
   return (
-    <button type="button" onClick={onClick} className="card card-hover flex items-center gap-3 p-4 text-left">
-      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${TONES[tone]}`}>{icon}</span>
-      <span className="min-w-0">
-        <span className="block truncate text-xs font-bold tracking-[0.1em] text-muted uppercase">{label}</span>
-        <span className="block truncate font-bold text-navy">{value}</span>
-        <span className="block truncate text-xs text-muted">{hint}</span>
+    <button type="button" onClick={onClick} className="card card-hover flex flex-col items-start gap-2 p-3 text-left sm:flex-row sm:items-center sm:gap-3 sm:p-4">
+      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl sm:h-11 sm:w-11 ${TONES[tone]}`}>{icon}</span>
+      <span className="min-w-0 w-full">
+        <span className="block truncate text-[10px] font-bold tracking-[0.04em] text-muted uppercase sm:text-xs sm:tracking-[0.1em]">{label}</span>
+        <span className="block text-[13px] leading-tight font-bold text-navy sm:truncate sm:text-base">{value}</span>
+        <span className="hidden truncate text-xs text-muted sm:block">{hint}</span>
       </span>
     </button>
   )

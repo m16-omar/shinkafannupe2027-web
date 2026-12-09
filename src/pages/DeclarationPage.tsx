@@ -31,13 +31,13 @@ export default function DeclarationPage() {
 
       <Section id="journey" tone="paper">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <div className="lg:sticky lg:top-36">
               <Photo src="makanta-1" className="aspect-[20/21]" />
               <p className="mt-4 text-sm font-semibold text-muted">{SITE.candidate} · {SITE.nickname}</p>
             </div>
           </div>
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <ChapterHead n={1} chapter={D.JOURNEY} />
             <Paras paras={D.JOURNEY.paras} />
           </div>
@@ -71,19 +71,19 @@ export default function DeclarationPage() {
 
       <Section id="approach" tone="paper">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <ChapterHead n={4} chapter={D.APPROACH} />
             <Paras paras={D.APPROACH.paras} />
           </div>
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <figure data-reveal className="card p-7 lg:sticky lg:top-36">
               <figcaption className="text-[0.95rem] leading-relaxed text-ink">{D.PRECEDENCE_SENTENCE}</figcaption>
               <ul className="mt-6 divide-y divide-line">
                 {D.PRECEDENCE.map(([win, lose]) => (
-                  <li key={win} className="flex items-baseline justify-between gap-3 py-4">
-                    <span className="display text-2xl text-navy capitalize">{win}</span>
+                  <li key={win} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-4">
+                    <span className="display text-xl text-navy capitalize sm:text-2xl">{win}</span>
                     <span className="text-xs font-bold tracking-[0.14em] text-muted uppercase">over</span>
-                    <span className="text-lg text-muted capitalize line-through decoration-red/60">{lose}</span>
+                    <span className="text-base text-muted capitalize line-through decoration-red/60 sm:text-lg">{lose}</span>
                   </li>
                 ))}
               </ul>
@@ -133,11 +133,11 @@ export default function DeclarationPage() {
 
       <Section id="covenant" tone="navy">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <ChapterHead n={6} chapter={D.COVENANT} dark />
             <Paras paras={D.COVENANT.paras} dark />
           </div>
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <div data-reveal className="rounded-[1.75rem] bg-white p-7 text-ink sm:p-9 lg:sticky lg:top-36">
               <p className="display text-3xl text-navy">{D.FUTURE_LEAD}</p>
               <ul className="mt-5 space-y-3">
@@ -288,12 +288,12 @@ function Vision() {
           })}
         </div>
         <div id="pillar-panel" role="tabpanel" aria-labelledby={`pillar-tab-${p.n}`} key={p.n} className="reveal mt-4 grid gap-8 rounded-[2rem] bg-paper p-7 sm:p-10 lg:grid-cols-12">
-          <div className="lg:col-span-4">
+          <div className="min-w-0 lg:col-span-4">
             <PIcon className="h-10 w-10 text-red" />
             <h3 className="display mt-5 text-3xl text-navy">{p.n}. {p.title}</h3>
             <p className="mt-6 hidden text-sm text-muted lg:block">Pillar {p.n} of 3. Choose another pillar above.</p>
           </div>
-          <div className="lg:col-span-8"><Paras paras={p.paras} plain still /></div>
+          <div className="min-w-0 lg:col-span-8"><Paras paras={p.paras} plain still /></div>
         </div>
       </div>
 
@@ -395,12 +395,12 @@ function Signed() {
         </ol>
 
         <div className="mt-20 grid gap-12 lg:grid-cols-12">
-          <div data-reveal className="lg:col-span-6">
+          <div data-reveal className="min-w-0 lg:col-span-6">
             <TriRule className="w-24" />
             <p className="display mt-8 text-4xl sm:text-5xl">{D.SIGNATURE}</p>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">{D.BELIEF}</p>
           </div>
-          <div data-reveal className="lg:col-span-6">
+          <div data-reveal className="min-w-0 lg:col-span-6">
             <p className="text-sm font-bold tracking-[0.2em] text-white/60">{D.TAGLINE_LEAD}</p>
             <ul className="mt-4 divide-y divide-white/10 rounded-[1.75rem] border border-white/12 bg-white/[0.04]">
               {D.TAGLINE.map(([from, to]) => (

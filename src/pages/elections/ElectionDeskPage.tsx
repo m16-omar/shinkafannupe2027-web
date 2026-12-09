@@ -38,7 +38,7 @@ export function ElectionDeskPage() {
   } else if (!supporter) {
     content = (
       <Gate title="Authorised election managers only">
-        <p>Log in with the supporter account the Election Directorate assigned to you.</p>
+        <p>Log in with the supporter account the election secretariat assigned to you.</p>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
           <Link to={`/login?next=${encodeURIComponent(back)}`} className="btn btn-red !py-3 text-xs">Log in</Link>
           <Link to={`/register?next=${encodeURIComponent(back)}`} className="btn btn-ink !py-3 text-xs">Register first</Link>
@@ -65,7 +65,7 @@ export function ElectionDeskPage() {
                 ))}
               </ul>
             </>
-          ) : <p>Ask the Election Directorate to assign your location.</p>}
+          ) : <p>Ask the election secretariat to assign your location.</p>}
         </Gate>
       )
     } else if (!kinds.length) {
@@ -347,7 +347,7 @@ function MyReports({ state, level }: { state: { data?: ElectionReport[]; loading
               </div>
               <p className="mt-2 font-extrabold">{r.title}</p>
               <p className="text-sm text-ink-soft">{r.place} · {new Date(r.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p>
-              {r.review_note && <p className="mt-1 text-sm"><strong>Note from the directorate:</strong> {r.review_note}</p>}
+              {r.review_note && <p className="mt-1 text-sm"><strong>Note from the secretariat:</strong> {r.review_note}</p>}
             </li>
           ))}
         </ul>

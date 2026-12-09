@@ -124,7 +124,7 @@ function StopRow({ stop, onAnswer }: { stop: Stop; onAnswer: (id: number, r: Att
         </div>
       </div>
 
-      <div className="md:col-span-3">
+      <div className="min-w-0 md:col-span-3">
         {stop.status === 'Upcoming' && <AttendancePicker stop={stop} onAnswer={onAnswer} />}
       </div>
     </li>

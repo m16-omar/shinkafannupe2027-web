@@ -145,7 +145,7 @@ export default function JoinPage() {
 
       <section className="container-x py-12 sm:py-16">
         <div className="grid gap-10 lg:grid-cols-12">
-          <form onSubmit={submit} noValidate className="lg:col-span-7">
+          <form onSubmit={submit} noValidate className="min-w-0 lg:col-span-7">
             <ol className="mb-6 grid grid-cols-4 gap-2" aria-label="Steps">
               {STEPS.map((s, i) => (
                 <li key={s}>
@@ -296,7 +296,7 @@ export default function JoinPage() {
             </div>
           </form>
 
-          <aside className="lg:col-span-5">
+          <aside className="min-w-0 lg:col-span-5">
             <div className="lg:sticky lg:top-28">
               <p className="mb-3 text-sm font-bold tracking-[0.14em] text-muted uppercase">Live preview</p>
               <div className="rounded-[22px] shadow-[var(--shadow-lift)]">

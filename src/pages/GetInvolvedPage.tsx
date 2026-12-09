@@ -51,7 +51,7 @@ export default function GetInvolvedPage() {
 
       <section id="volunteer" className="container-x scroll-mt-24 py-16 sm:py-24">
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <Chip>Volunteer</Chip>
             <h2 className="display mt-4 text-4xl text-navy sm:text-5xl">Lend a hand in your community</h2>
             <p className="mt-4 text-lg leading-relaxed text-muted">
@@ -63,20 +63,20 @@ export default function GetInvolvedPage() {
               ))}
             </ul>
           </div>
-          <div className="lg:col-span-7"><VolunteerForm /></div>
+          <div className="min-w-0 lg:col-span-7"><VolunteerForm /></div>
         </div>
       </section>
 
       <section id="updates" className="scroll-mt-24 bg-white">
         <div className="container-x grid gap-10 py-16 sm:py-24 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <Chip>Stay updated</Chip>
             <h2 className="display mt-4 text-4xl text-navy sm:text-5xl">Be the first to know</h2>
             <p className="mt-4 text-lg leading-relaxed text-muted">
               Get campaign news, tour dates near you and event alerts by WhatsApp, SMS or email.
             </p>
           </div>
-          <div className="lg:col-span-7"><UpdatesForm /></div>
+          <div className="min-w-0 lg:col-span-7"><UpdatesForm /></div>
         </div>
       </section>
     </div>

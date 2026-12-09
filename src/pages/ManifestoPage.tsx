@@ -2,14 +2,16 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Check, FileText, MapPin, Quote } from 'lucide-react'
 import { DownloadManifesto } from '../components/DownloadManifesto'
 import {
-  ACROSTIC, BELIEFS, COVENANTS, ENVELOPE, GOVERNANCE_VALUES, MANIFESTO, PILLARS, PREAMBLE, SEVEN_COMMITMENTS, WARD_PROJECTS, YEARS,
+  ACROSTIC, BELIEFS, COVENANTS, ENVELOPE, GOVERNANCE_VALUES, MANIFESTO,  PREAMBLE, SEVEN_COMMITMENTS, WARD_PROJECTS, YEARS,
 } from '../data/manifesto'
 import { useTitle } from '../lib/useTitle'
+import { usePillars } from '../lib/usePillars'
 import { Chip, Icon, SectionHeading, TriRule } from '../components/ui'
 import { SITE } from '../config'
 
 export default function ManifestoPage() {
   useTitle('Manifesto: Niger Renaissance 2027')
+  const pillars = usePillars()
   const total = ENVELOPE.reduce((s, e) => s + e.amount, 0)
   const max = Math.max(...ENVELOPE.map((e) => e.amount))
 
@@ -19,7 +21,7 @@ export default function ManifestoPage() {
       <header className="bg-hero relative overflow-hidden text-white">
         <div className="grid-lines pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="container-x relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <Chip dark>The manifesto · 2027–2031</Chip>
             <h1 className="display reveal mt-5 text-[2.7rem] sm:text-6xl lg:text-7xl">
               Niger <span className="text-gradient">Renaissance</span> 2027
@@ -34,7 +36,7 @@ export default function ManifestoPage() {
               <a href="#pillars" className="btn btn-glass">Read the summary</a>
             </div>
           </div>
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <a href={MANIFESTO.pdf} target="_blank" rel="noreferrer" className="group relative mx-auto block max-w-sm">
               <div className="absolute -inset-3 rotate-[3deg] rounded-[1.75rem] bg-gradient-to-br from-red/70 to-blue/70" aria-hidden="true" />
               <picture>
@@ -52,11 +54,11 @@ export default function ManifestoPage() {
       {/* Preamble */}
       <section className="container-x py-16 sm:py-24">
         <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <Chip>The need for a new Niger</Chip>
             <div className="prose-sn mt-6">{PREAMBLE.map((p) => <p key={p}>{p}</p>)}</div>
           </div>
-          <aside className="lg:col-span-5">
+          <aside className="min-w-0 lg:col-span-5">
             <div className="card p-7">
               <Quote className="h-8 w-8 text-red" />
               <p className="mt-2 text-sm font-bold tracking-[0.14em] text-muted uppercase">We believe</p>
@@ -110,13 +112,13 @@ export default function ManifestoPage() {
         <div className="container-x relative py-16 sm:py-24">
           <SectionHeading chip="Three strategic pillars" title="Our plan, pillar by pillar" dark intro="Every naira in the plan sits under one of three pillars, with governance reforms and a contingency reserve alongside." />
           <ul className="mt-12 grid gap-5 lg:grid-cols-3">
-            {PILLARS.map((p) => (
+            {pillars.map((p) => (
               <li key={p.slug} id={p.slug} className="flex scroll-mt-24 flex-col rounded-[1.75rem] bg-white p-7 text-ink">
                 <div className="flex items-center justify-between">
                   <span className="grid h-12 w-12 place-items-center rounded-2xl bg-red text-white"><Icon name={p.icon} /></span>
                   <span className="display text-3xl text-navy">{p.envelope}</span>
                 </div>
-                <p className="mt-5 text-xs font-bold tracking-[0.14em] text-blue uppercase">Pillar {p.n} · {p.commitment}</p>
+                <p className="mt-5 text-xs font-bold tracking-[0.14em] text-blue uppercase">Pillar {p.n}{p.commitment && ` · ${p.commitment}`}</p>
                 <h3 className="display mt-1 text-2xl text-navy">{p.title}</h3>
                 <p className="mt-3 leading-relaxed text-muted">{p.summary}</p>
                 <dl className="mt-5 divide-y divide-line rounded-2xl bg-paper px-4 ring-1 ring-line">
@@ -136,7 +138,7 @@ export default function ManifestoPage() {
       {/* Money */}
       <section className="container-x py-16 sm:py-24">
         <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <Chip>Four-year framework</Chip>
             <h2 className="display mt-4 text-[2.2rem] text-navy sm:text-5xl">₦1.2 trillion,<br />accounted for</h2>
             <p className="mt-4 text-muted">{MANIFESTO.disclaimer}</p>

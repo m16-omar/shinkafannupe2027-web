@@ -63,6 +63,9 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  /* Mobile safety net: grid columns may shrink below their content (long links, nowrap text,
+     scaled cards), so nothing ever pushes a page wider than the phone. Utilities still override. */
+  .grid > * { min-width: 0; }
   ::selection { background: var(--color-blue); color: #fff; }
   :focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; border-radius: 6px; }
   button { cursor: pointer; }

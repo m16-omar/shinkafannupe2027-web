@@ -100,9 +100,9 @@ function DataPage({ card }: { card: PublicCard }) {
             ['Zone', card.senatorial_district_label || 'Niger State'],
             ['Member since', formatDate(card.created_at)],
           ].map(([k, v], i) => (
-            <div key={i} className="bg-white p-3.5">
+            <div key={i} className={`bg-white p-3.5 ${i === 0 || i === 3 ? 'col-span-2' : ''}`}>
               <dt className="text-[11px] font-bold tracking-[0.12em] text-muted uppercase">{k}</dt>
-              <dd className="mt-0.5 truncate font-bold text-navy">{v}</dd>
+              <dd className={`mt-0.5 font-bold break-words text-navy ${i === 0 ? 'text-lg tracking-wide' : ''}`}>{v}</dd>
             </div>
           ))}
         </dl>
@@ -137,8 +137,8 @@ function DataPage({ card }: { card: PublicCard }) {
         )}
       </section>
 
-      <footer className="mt-6 flex items-center justify-between gap-3 border-t border-line bg-paper px-6 py-4">
-        <a href={SITE.url} className="inline-flex items-center gap-2 text-sm font-bold text-blue"><Globe className="h-4 w-4" /> {SITE.domain}</a>
+      <footer className="mt-6 flex flex-col items-stretch gap-3 border-t border-line bg-paper px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <a href={SITE.url} className="inline-flex items-center justify-center gap-2 text-sm font-bold text-blue"><Globe className="h-4 w-4" /> {SITE.domain}</a>
         <Link to="/join" className="btn btn-red btn-sm">Become a member</Link>
       </footer>
     </article>

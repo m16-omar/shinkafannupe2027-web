@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarDays, Gift, MapPin, MessageCircle, Sparkles, UserPlus } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarDays, Gift, MapPin, MessageCircle, Quote, Sparkles, UserPlus } from 'lucide-react'
 import { LGAS, NEWS, ZONES } from '../data/content'
-import { GOVERNANCE_VALUES, MANIFESTO, PILLARS, POSTER_VALUES, SEVEN_COMMITMENTS } from '../data/manifesto'
-import { fetchNews, fetchStats, fetchTour } from '../services/api'
+import { GOVERNANCE_VALUES, MANIFESTO, POSTER_VALUES, SEVEN_COMMITMENTS } from '../data/manifesto'
+import { fetchEndorsements, fetchNews, fetchStats, fetchTour } from '../services/api'
 import { useContent } from '../lib/useContent'
 import { useApiData } from '../lib/useApiData'
 import { useTitle } from '../lib/useTitle'
+import { usePillars } from '../lib/usePillars'
 import { formatDate, splitDate } from '../lib/date'
 import { SITE, whatsappShare } from '../config'
 import { Chip, Icon, SectionHeading } from '../components/ui'
@@ -20,8 +21,10 @@ const LIVE_COUNT_FROM = 100
 
 export function HomePage() {
   useTitle()
+  const pillars = usePillars()
   const news = useContent('news', fetchNews, NEWS)
   const tour = useContent('tour', fetchTour, [])
+  const endorsements = useContent('endorsements', fetchEndorsements, [])
   const stats = useApiData('stats', fetchStats)
   const launch = useCountdown(SITE.launchAt)
   const { isSignedIn } = useAuth()
@@ -139,7 +142,7 @@ export function HomePage() {
       </section>
 
       {/* ───────────── The candidate ───────────── */}
-      <section className="bg-white">
+      <section className="overflow-hidden bg-white">
         <div className="container-x grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-2 lg:gap-20">
           <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div className="absolute -inset-3 rotate-[-3deg] rounded-[2.5rem] bg-gradient-to-br from-blue to-navy" aria-hidden="true" />
@@ -199,7 +202,7 @@ export function HomePage() {
           action={<DownloadManifesto className="btn btn-ghost" label="Download" />}
         />
         <ul className="mt-12 grid gap-5 lg:grid-cols-3">
-          {PILLARS.map((p) => (
+          {pillars.map((p) => (
             <li key={p.slug}>
               <Link to={`/manifesto#${p.slug}`} className="card card-hover group flex h-full flex-col p-7">
                 <div className="flex items-center justify-between">
@@ -208,7 +211,7 @@ export function HomePage() {
                   </span>
                   <span className="display text-2xl text-navy">{p.envelope}</span>
                 </div>
-                <p className="mt-6 text-xs font-bold tracking-[0.14em] text-red uppercase">Pillar {p.n} · {p.commitment}</p>
+                <p className="mt-6 text-xs font-bold tracking-[0.14em] text-red uppercase">Pillar {p.n}{p.commitment && ` · ${p.commitment}`}</p>
                 <h3 className="display mt-1 text-2xl text-navy">{p.title}</h3>
                 <p className="mt-3 flex-1 leading-relaxed text-muted">{p.summary}</p>
                 <span className="link-arrow mt-6 text-sm">Read more <ArrowRight className="h-4 w-4" /></span>
@@ -335,6 +338,32 @@ export function HomePage() {
           )}
         </div>
       </section>
+
+      {/* ───────────── Endorsements (only once the secretariat publishes some) ───────────── */}
+      {endorsements.length > 0 && (
+        <section className="bg-paper">
+          <div className="container-x py-20 sm:py-24">
+            <SectionHeading chip="Voices of support" title="They stand with Shinkafan Nupe" />
+            <ul className="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+              {endorsements.slice(0, 6).map((e) => (
+                <li key={e.id} className="card flex w-[85%] shrink-0 snap-start flex-col p-6 sm:w-auto">
+                  <Quote className="h-7 w-7 text-red" aria-hidden="true" />
+                  <blockquote className="mt-4 flex-1 text-[1.02rem] leading-relaxed text-ink">{e.quote}</blockquote>
+                  <div className="mt-6 flex items-center gap-3 border-t border-line pt-5">
+                    {e.photo
+                      ? <img src={e.photo} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-full bg-sky object-cover" />
+                      : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-navy font-bold text-white">{e.name.slice(0, 1)}</span>}
+                    <div className="min-w-0">
+                      <p className="font-bold text-navy">{e.name}</p>
+                      <p className="truncate text-sm text-muted">{[e.role, e.organization].filter(Boolean).join(' · ')}</p>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* ───────────── News ───────────── */}
       <section className="container-x py-20 sm:py-28">

@@ -34,7 +34,7 @@ export function Footer() {
       </div>
 
       <div className="container-x grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-12">
-        <div className="lg:col-span-4">
+        <div className="min-w-0 lg:col-span-4">
           <Brand light />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/60">
             Official campaign of {SITE.candidate} ({SITE.nickname}), {SITE.party} ({SITE.partyShort}) candidate for {SITE.office}.
@@ -58,7 +58,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <div className="lg:col-span-3">
+        <div className="min-w-0 lg:col-span-3">
           <p className="text-xs font-bold tracking-[0.18em] text-white/45 uppercase">Explore</p>
           <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm font-semibold lg:grid-cols-1">
             {NAV_LINKS.map((l) => (
